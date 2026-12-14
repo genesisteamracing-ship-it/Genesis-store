@@ -193,11 +193,10 @@ h3 { font-size: 1.8rem; letter-spacing: .01em; }
 .about-section { background: linear-gradient(120deg, rgba(0,72,214,.13), rgba(255,255,255,.012) 58%, transparent); border-block: 1px solid var(--line); }
 .about-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 60px; align-items: start; }
 .about-copy p { color: #c3cede; }
-.team-preview { align-items: center; }
+.team-preview { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.team-preview .about-copy { width: min(100%, 720px); }
+.team-preview .about-copy p { max-width: 650px; margin-inline: auto; color: #c3cede; }
 .team-preview .about-copy .btn { margin-top: 6px; }
-.team-preview-art { min-height: 0; margin: 0; display: grid; place-items: center; gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: radial-gradient(circle at 50% 42%, rgba(0,72,214,.22), transparent 54%), rgba(13,18,32,.74); }
-.team-preview-art img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 52%; }
-.team-preview-art figcaption { width: 100%; padding: 9px 12px; color: var(--muted); font-size: .78rem; font-weight: 700; text-align: center; }
 .phone-video-placeholder { width: 100%; aspect-ratio: 478/850; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 18px; border-radius: 21px; background: radial-gradient(circle at 50% 35%, rgba(0,72,214,.35), transparent 60%), #05070d; color: #e8edf6; text-align: center; }
 .phone-video-placeholder p { margin: 0; font-size: .82rem; }
 .phone-video-placeholder .btn { min-height: 42px; padding-inline: 14px; font-size: .78rem; }
@@ -339,7 +338,6 @@ footer { padding: 35px 0 42px; border-top: 1px solid var(--line); background: #0
   .product-showcase { padding: 24px; }
   .story-card { padding: 17px; }
   .impact-grid, .quotes { grid-template-columns: 1fr; }
-  .team-preview-art { min-height: 0; }
   .cookie-banner { inset-inline: 10px; bottom: 10px; align-items: stretch; flex-direction: column; gap: 14px; padding: 16px; max-height: min(80vh, 520px); overflow: auto; }
   .cookie-banner__actions { justify-content: stretch; }
   .cookie-banner__actions .btn { flex: 1 1 100%; }
