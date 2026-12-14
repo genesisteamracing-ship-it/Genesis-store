@@ -611,7 +611,9 @@
 .product-options-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0 0 12px; }
 .product-option-field { min-width: 0; }
 .product-option-field label { display: block; margin-bottom: 4px; color: #aab4c6; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
-.product-option-field select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; background: #090e18; color: #f5f7fb; }
+.product-option-field select, .product-option-field input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; background: #090e18; color: #f5f7fb; }
+.product-option-field--custom-name { grid-column: 1 / -1; }
+.product-option-field input::placeholder { color: #8792a5; }
 .product-image-ai-note { position: absolute; right: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 5px 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: rgba(5,7,13,.82); color: #fff; font-size: .62rem; font-weight: 700; line-height: 1.25; backdrop-filter: blur(8px); }
 .product-card--listing .keychain-color-picker { margin: 0 0 12px; padding: 8px; color: #e9edf5; border-color: rgba(255,255,255,.17); border-radius: 12px; }
 .product-card--listing .keychain-color-picker legend { color: #c6cede; font-size: .68rem; }

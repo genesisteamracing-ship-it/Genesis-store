@@ -12,8 +12,8 @@ const PRODUCTS_DATA = [
     id: "camisa-genesis-oficial",
     name: "Camisa Polo Gênesis Racing 2026",
     category: "camisa",
-    priceOld: 75.00,
-    priceCurrent: 75.00,
+    priceCurrent: 84.99,
+    priceBySize: { P: 84.99, M: 84.99, G: 89.99, GG: 89.99 },
     image: "genesis-assets/camisa-polo-frente-recortada.webp",
     images: [
       { src: "genesis-assets/camisa-polo-frente-recortada.webp", alt: "Camisa polo Gênesis Racing vista de frente, imagem gerada por inteligência artificial." },
@@ -28,10 +28,35 @@ const PRODUCTS_DATA = [
     description: "Camisa polo Gênesis Racing 2026. Escolha entre modelagem normal ou baby look e o tamanho. As imagens são ilustrações geradas por inteligência artificial e podem diferir da peça final.",
     features: [
       "Modelagem: normal ou baby look",
-      "Preço: R$ 75,00",
+      "Tamanhos P e M: R$ 84,99; tamanhos G e GG: R$ 89,99",
       "Nome e texto nas costas podem ser personalizados",
       "Imagens ilustrativas geradas por inteligência artificial",
       "Modelagem e material devem ser confirmados com a equipe"
+    ]
+  },
+  {
+    id: "camisa-treino-genesis-racing-2026",
+    name: "Camisa Treino Gênesis Racing 2026",
+    category: "camisa",
+    priceCurrent: 79.99,
+    priceBySize: { P: 79.99, M: 79.99, G: 84.99, GG: 84.99 },
+    image: "genesis-assets/camisa-treino-frente.webp",
+    images: [
+      { src: "genesis-assets/camisa-treino-frente.webp", alt: "Camisa de treino Gênesis Racing vista de frente, imagem gerada por inteligência artificial." },
+      { src: "genesis-assets/camisa-treino-costas.webp", alt: "Camisa de treino Gênesis Racing vista de costas, imagem gerada por inteligência artificial." },
+      { src: "genesis-assets/camisa-treino-detalhe-gola.webp", alt: "Detalhe da gola e do peito da camisa de treino, imagem gerada por inteligência artificial." },
+      { src: "genesis-assets/camisa-treino-detalhe-manga.webp", alt: "Detalhe da manga da camisa de treino, imagem gerada por inteligência artificial." }
+    ],
+    imageAlt: "Camisa de treino Gênesis Racing vista de frente, imagem gerada por inteligência artificial.",
+    optionLabel: "Tamanho",
+    options: ["P", "M", "G", "GG"],
+    models: ["Normal", "Babylook"],
+    description: "Camisa de treino Gênesis Racing 2026 com modelagem normal ou babylook. Informe o nome para estampar nas costas, se desejar. As imagens são geradas por inteligência artificial e são ilustrativas.",
+    features: [
+      "Modelagem: normal ou babylook",
+      "Tamanhos P e M: R$ 79,99; tamanhos G e GG: R$ 84,99",
+      "Nome nas costas opcional",
+      "Imagens ilustrativas geradas por inteligência artificial"
     ]
   },
   {
@@ -77,6 +102,23 @@ function formatProductVariant(product, variant) {
   return variant;
 }
 
+function getProductPrice(product, variant) {
+  const size = typeof variant === "string" && variant.includes("|") ? variant.split("|").at(-1) : variant;
+  return product.priceBySize?.[size] ?? product.priceCurrent;
+}
+
+function formatCurrency(value) {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function escapeHTML(value) {
+  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll(String.fromCharCode(34), "&quot;").replaceAll(String.fromCharCode(39), "&#39;");
+}
+
+function sanitizeCustomName(value) {
+  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24) : "";
+}
+
 function renderProductOptions(product, prefix) {
   const modelSelect = product.models?.length ? `
     <div class="product-option-field">
@@ -92,7 +134,12 @@ function renderProductOptions(product, prefix) {
         ${product.options.map(option => `<option value="${option}">${option}</option>`).join("")}
       </select>
     </div>` : "";
-  return `<div class="product-options-group">${modelSelect}${sizeSelect}</div>`;
+  const customNameField = product.models?.length ? `
+    <div class="product-option-field product-option-field--custom-name">
+      <label for="${prefix}${product.id}CustomName">Nome para estampar (opcional)</label>
+      <input id="${prefix}${product.id}CustomName" type="text" maxlength="24" autocomplete="off" placeholder="Digite o nome" aria-label="Nome para estampar nas costas, opcional">
+    </div>` : "";
+  return `<div class="product-options-group">${modelSelect}${sizeSelect}${customNameField}</div>`;
 }
 
 function renderGalleryThumbnails(product) {
@@ -127,7 +174,7 @@ class CartService {
       const validItems = [];
       for (const savedItem of parsed) {
         if (!savedItem || typeof savedItem !== "object") continue;
-        const stored = /** @type {{id?: unknown, variant?: unknown, quantity?: unknown}} */ (savedItem);
+        const stored = /** @type {{id?: unknown, variant?: unknown, quantity?: unknown, customName?: unknown}} */ (savedItem);
         const product = PRODUCTS_DATA.find(entry => entry.id === stored.id);
         const quantity = Number(stored.quantity);
         if (!product || !Number.isInteger(quantity) || quantity < 1) continue;
@@ -141,9 +188,10 @@ class CartService {
         validItems.push({
           id: product.id,
           name: product.name,
-          price: product.priceCurrent,
+          price: getProductPrice(product, variant),
           image: product.image,
           variant,
+          customName: sanitizeCustomName(stored.customName),
           quantity: Math.min(quantity, 99)
         });
       }
@@ -170,7 +218,7 @@ class CartService {
     this.listeners.forEach(fn => fn(this.items));
   }
 
-  addItem(product, variant = "Padrão", quantity = 1) {
+  addItem(product, variant = "Padrão", quantity = 1, customName = "") {
     const trustedProduct = PRODUCTS_DATA.find(entry => entry.id === product?.id);
     if (!trustedProduct) return;
 
@@ -178,8 +226,9 @@ class CartService {
     const safeVariant = options.includes(variant) ? variant : (options[0] || "Padrão");
     const parsedQuantity = Number.parseInt(quantity, 10);
     const qty = Math.max(1, Math.min(99, Number.isFinite(parsedQuantity) ? parsedQuantity : 1));
+    const safeCustomName = sanitizeCustomName(customName);
     const existingIndex = this.items.findIndex(
-      item => item.id === trustedProduct.id && item.variant === safeVariant
+      item => item.id === trustedProduct.id && item.variant === safeVariant && item.customName === safeCustomName
     );
 
     if (existingIndex > -1) {
@@ -188,9 +237,10 @@ class CartService {
       this.items.push({
         id: trustedProduct.id,
         name: trustedProduct.name,
-        price: trustedProduct.priceCurrent,
+        price: getProductPrice(trustedProduct, safeVariant),
         image: trustedProduct.image,
         variant: safeVariant,
+        customName: safeCustomName,
         quantity: qty
       });
     }
@@ -324,7 +374,7 @@ function renderProducts(categoryFilter = "all") {
         </h3>
         <div class="product-prices">
           ${product.priceOld > product.priceCurrent ? `<span class="price-old">R$ ${product.priceOld.toFixed(2).replace(".", ",")}</span>` : ""}
-          <span class="price-current">R$ ${product.priceCurrent.toFixed(2).replace(".", ",")}</span>
+          <span class="price-current product-current-price">${product.priceBySize ? `A partir de ${formatCurrency(Math.min(...Object.values(product.priceBySize)))}` : formatCurrency(product.priceCurrent)}</span>
         </div>
         ${product.id === KEYCHAIN_PRODUCT_ID ? renderKeychainColorPicker("card") : renderProductOptions(product, "card")}
         <div class="product-card-actions">
@@ -353,11 +403,13 @@ window.handleAddToCart = function(productId, event) {
     return;
   }
 
-  const sizeSelect = document.getElementById("cardVariantSelect");
-  const modelSelect = document.getElementById("cardModelSelect");
+  const productCard = event?.currentTarget instanceof HTMLElement ? event.currentTarget.closest(".product-card") : null;
+  const sizeSelect = productCard?.querySelector("#cardVariantSelect");
+  const modelSelect = productCard?.querySelector("#cardModelSelect");
   const variant = modelSelect && sizeSelect ? `${modelSelect.value}|${sizeSelect.value}` : (sizeSelect?.value || "Padrão");
 
-  cart.addItem(product, variant, 1);
+  const customName = productCard?.querySelector(".product-option-field--custom-name input")?.value || "";
+  cart.addItem(product, variant, 1, customName);
   const actionButton = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   document.dispatchEvent(new CustomEvent("genesis:cart-added", { detail: { button: actionButton, message: `${product.name} adicionado ao carrinho.` } }));
   openCartDrawer();
@@ -406,7 +458,7 @@ function renderProductDetailPage() {
       
       <div class="product-detail-prices">
         ${product.priceOld > product.priceCurrent ? `<span class="product-detail-price-old">R$ ${product.priceOld.toFixed(2).replace(".", ",")}</span>` : ""}
-        <span class="product-detail-price-current">R$ ${product.priceCurrent.toFixed(2).replace(".", ",")}</span>
+        <span class="product-detail-price-current" id="detailCurrentPrice">${formatCurrency(getProductPrice(product, product.options?.[0] || "Padrão"))}</span>
         ${product.priceOld > product.priceCurrent ? `<span class="product-detail-discount-tag">Economize R$ ${discount}</span>` : ""}
       </div>
 
@@ -495,6 +547,12 @@ function renderProductDetailPage() {
     qtyInput.value = Math.min(99, val + 1);
   });
 
+  const detailSizeSelect = document.getElementById("detailVariantSelect");
+  detailSizeSelect?.addEventListener("change", () => {
+    const price = document.getElementById("detailCurrentPrice");
+    if (price) price.textContent = formatCurrency(getProductPrice(product, detailSizeSelect.value));
+  });
+
   // Ação Adicionar ao Carrinho
   document.getElementById("btnAddCartDetail")?.addEventListener("click", () => {
     if (product.id === KEYCHAIN_PRODUCT_ID) {
@@ -504,8 +562,9 @@ function renderProductDetailPage() {
     const variantSelect = document.getElementById("detailVariantSelect");
     const modelSelect = document.getElementById("detailModelSelect");
     const variant = modelSelect && variantSelect ? `${modelSelect.value}|${variantSelect.value}` : (variantSelect?.value || "Padrão");
+    const customName = container.querySelector("#detailCustomName")?.value || "";
     const qty = parseInt(qtyInput.value, 10) || 1;
-    cart.addItem(product, variant, qty);
+    cart.addItem(product, variant, qty, customName);
     document.dispatchEvent(new CustomEvent("genesis:cart-added", { detail: { button: document.getElementById("btnAddCartDetail"), message: `${product.name} adicionado ao carrinho.` } }));
     openCartDrawer();
   });
@@ -515,14 +574,16 @@ function renderProductDetailPage() {
     const variantSelect = document.getElementById("detailVariantSelect");
     const modelSelect = document.getElementById("detailModelSelect");
     const variant = modelSelect && variantSelect ? `${modelSelect.value}|${variantSelect.value}` : (variantSelect?.value || "Padrão");
+    const customName = container.querySelector("#detailCustomName")?.value || "";
     const qty = parseInt(qtyInput.value, 10) || 1;
-    const subtotal = (product.priceCurrent * qty).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const subtotal = formatCurrency(getProductPrice(product, variant) * qty);
 
     const msg = [
       `Olá Gênesis Racing! Gostaria de pedir um orçamento para o seguinte produto:`,
       ``,
       `*${product.name}*`,
       `- Opção: ${formatProductVariant(product, variant)}`,
+      ...(sanitizeCustomName(customName) ? [`- Nome na camisa: ${sanitizeCustomName(customName)}`] : []),
       `- Quantidade: ${qty}`,
       `- Valor Estimado: ${subtotal}`,
       ``,
@@ -549,6 +610,7 @@ function renderProductDetailPage() {
         <a href="produto.html?id=${p.id}" class="product-img-wrap">
           <span class="product-category-tag">${p.category === "camisa" ? "Camisa" : "Chaveiro"}</span>
           <img src="${p.image}" alt="${p.imageAlt || p.name}" loading="lazy">
+          ${p.category === "camisa" ? '<span class="product-image-ai-note">Imagem gerada por IA · ilustrativa</span>' : ""}
         </a>
         <button class="favorite-toggle" type="button" aria-label="Adicionar aos favoritos" aria-pressed="false" title="Curtir produto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></button>
         <div class="product-info">
@@ -557,7 +619,7 @@ function renderProductDetailPage() {
           </h3>
           <div class="product-prices">
             ${p.priceOld > p.priceCurrent ? `<span class="price-old">R$ ${p.priceOld.toFixed(2).replace(".", ",")}</span>` : ""}
-            <span class="price-current">R$ ${p.priceCurrent.toFixed(2).replace(".", ",")}</span>
+            <span class="price-current">${p.priceBySize ? `A partir de ${formatCurrency(Math.min(...Object.values(p.priceBySize)))}` : formatCurrency(p.priceCurrent)}</span>
           </div>
           <a href="produto.html?id=${p.id}" class="btn-buy" style="text-decoration: none;">VER PRODUTO</a>
         </div>
@@ -642,6 +704,7 @@ function updateCartUI() {
       <div class="cart-item-details">
         <h4 class="cart-item-title">${item.name}</h4>
         <div class="cart-item-variant">Opção: <strong>${formatProductVariant(PRODUCTS_DATA.find(product => product.id === item.id) || {}, item.variant)}</strong></div>
+        ${item.customName ? `<div class="cart-item-variant">Nome na camisa: <strong>${escapeHTML(item.customName)}</strong></div>` : ""}
         <div class="cart-item-price">R$ ${(item.price * item.quantity).toFixed(2).replace(".", ",")}${item.id === KEYCHAIN_PRODUCT_ID ? " <small>antes da promoção</small>" : ""}</div>
       </div>
       <div class="cart-item-controls">
@@ -698,7 +761,7 @@ function handleSendWhatsAppOrder() {
 
   const itemsListText = cart.items.map((item, index) => {
     const product = PRODUCTS_DATA.find(entry => entry.id === item.id) || {};
-    return `${index + 1}. *${item.name}*\n   - Opção: ${formatProductVariant(product, item.variant)}\n   - Quantidade: ${item.quantity}\n   - Subtotal sem promoção: R$ ${(item.price * item.quantity).toFixed(2).replace(".", ",")}`;
+    return `${index + 1}. *${item.name}*\n   - Opção: ${formatProductVariant(product, item.variant)}${item.customName ? `\n   - Nome na camisa: ${item.customName}` : ""}\n   - Quantidade: ${item.quantity}\n   - Subtotal sem promoção: R$ ${(item.price * item.quantity).toFixed(2).replace(".", ",")}`;
   }).join("\n\n");
 
   const totalText = cart.getTotal().toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
