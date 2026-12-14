@@ -8,14 +8,11 @@
   <title>Produto Oficial | Gênesis Store</title>
   
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230048d6'/%3E%3Cpath d='M45 18H29a14 14 0 1 0 0 28h8V34h-9' fill='none' stroke='%23ffb800' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/catalogo.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
   <!-- CABEÇALHO -->
   <header class="topbar">
     <div class="container nav">
@@ -35,19 +32,18 @@
           <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
         </button>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">MENU</button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-controls="navLinks" aria-expanded="false">MENU</button>
       </div>
 
       <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
         <a href="index.html">Início</a>
-        <a href="catalogo.html">Catálogo</a>
-        <a href="index.html#produtos">Primeira coleção</a>
-        <a href="equipe.html">Nossa equipe</a>
+        <a href="equipe.html">Equipe</a>
+        <a class="btn" href="catalogo.html">Ver Catálogo <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="main-content">
     <!-- NAVEGAÇÃO BREADCRUMB -->
     <nav class="breadcrumb" aria-label="Trilha de navegação">
       <a href="index.html">Início</a>
@@ -88,15 +84,21 @@
         <a href="index.html">Início</a>
         <a href="catalogo.html">Ver catálogo</a>
         <a href="equipe.html">Nossa equipe</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos</a>
+        <a href="cookies.html">Cookies</a>
+        <a href="reembolsos.html">Reembolsos</a>
+        <a href="acessibilidade.html">Acessibilidade</a>
+        <a href="#cookie-banner" data-open-cookie-settings>Preferências de cookies</a>
       </div>
     </div>
   </footer>
 
   <!-- DRAWER / LATERAL DO CARRINHO DE ORÇAMENTO -->
   <div class="cart-overlay" id="cartOverlay" aria-hidden="true"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrinho de orçamento">
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true" tabindex="-1" inert>
     <div class="cart-drawer-header">
-      <h2>Seu Carrinho</h2>
+      <h2 id="cartDrawerTitle">Seu Carrinho</h2>
       <button class="cart-close-btn" id="closeCartBtn" type="button" aria-label="Fechar carrinho">&times;</button>
     </div>
 
@@ -121,20 +123,21 @@
         <span>Total estimado:</span>
         <strong id="cartTotalPrice">R$ 0,00</strong>
       </div>
+      <small class="cart-promo-note" id="cartPromotionNote" hidden></small>
 
       <div class="cart-form-field">
         <label for="cartCustomerName">Seu nome *</label>
-        <input type="text" id="cartCustomerName" placeholder="Como podemos te chamar?" required>
+        <input type="text" id="cartCustomerName" placeholder="Como podemos te chamar?" maxlength="80" autocomplete="name" required>
       </div>
 
       <div class="cart-form-field">
         <label for="cartCustomerCity">Cidade / UF para entrega *</label>
-        <input type="text" id="cartCustomerCity" placeholder="Ex: João Pessoa/PB" required>
+        <input type="text" id="cartCustomerCity" placeholder="Ex: João Pessoa/PB" maxlength="120" autocomplete="address-level2" required>
       </div>
 
-      <div class="cart-form-field">
-        <label for="cartCustomerNotes">Observações (opcional)</label>
-        <input type="text" id="cartCustomerNotes" placeholder="Ex: Preferência de entrega ou horário">
+      <div class="cart-form-field consent-field">
+        <input type="checkbox" id="orderPrivacyConsent" required>
+        <label for="orderPrivacyConsent">Li o <a href="privacidade.html">Aviso de Privacidade</a> e autorizo abrir uma mensagem com meu nome, cidade e itens no WhatsApp da equipe.</label>
       </div>
 
       <button class="cart-checkout-btn" id="sendWhatsAppBtn" type="button">
@@ -146,6 +149,18 @@
     </div>
   </aside>
 
+  <aside class="cookie-banner" id="cookie-banner" role="region" aria-labelledby="cookie-banner-title" hidden>
+    <div class="cookie-banner__copy">
+      <h2 id="cookie-banner-title">Privacidade e conteúdo externo</h2>
+      <p>O carrinho e essa escolha usam armazenamento local. O vídeo externo é opcional e só carrega após sua autorização. <a href="cookies.html">Saiba mais</a>.</p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button class="btn secondary" type="button" data-reject-external>Continuar sem vídeo</button>
+      <button class="btn" type="button" data-accept-external>Permitir vídeo</button>
+    </div>
+  </aside>
   <script src="js/catalogo.js" defer></script>
+  <script src="js/cookie-consent.js" defer></script>
+  <script src="js/ui-effects.js" defer></script>
 </body>
 </html>

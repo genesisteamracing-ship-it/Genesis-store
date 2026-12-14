@@ -14,6 +14,7 @@ function whatsappLink(message) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("js-enabled");
   const whatsappFloat = document.getElementById("whatsappFloat");
   if (whatsappFloat) {
     whatsappFloat.href = whatsappLink("Olá! Conheci a Gênesis Store e gostaria de saber mais sobre os produtos.");
@@ -26,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const isOpen = navLinks.classList.toggle("open");
       menuToggle.setAttribute("aria-expanded", String(isOpen));
       menuToggle.textContent = isOpen ? "FECHAR" : "MENU";
+      menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
     });
 
     navLinks.querySelectorAll("a").forEach(link => {
@@ -33,7 +35,18 @@ document.addEventListener("DOMContentLoaded", () => {
         navLinks.classList.remove("open");
         menuToggle.setAttribute("aria-expanded", "false");
         menuToggle.textContent = "MENU";
+        menuToggle.setAttribute("aria-label", "Abrir menu");
       });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && navLinks.classList.contains("open")) {
+        navLinks.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "MENU";
+        menuToggle.setAttribute("aria-label", "Abrir menu");
+        menuToggle.focus();
+      }
     });
   }
 
