@@ -40,12 +40,12 @@ const PRODUCTS_DATA = [
     category: "camisa",
     priceCurrent: 79.99,
     priceBySize: { P: 79.99, M: 79.99, G: 84.99, GG: 84.99 },
-    image: "genesis-assets/camisa-treino-frente.webp",
+    image: "genesis-assets/camisa-treino-frente.png",
     images: [
-      { src: "genesis-assets/camisa-treino-frente.webp", alt: "Camisa de treino Gênesis Racing vista de frente, imagem gerada por inteligência artificial." },
-      { src: "genesis-assets/camisa-treino-costas.webp", alt: "Camisa de treino Gênesis Racing vista de costas, imagem gerada por inteligência artificial." },
-      { src: "genesis-assets/camisa-treino-detalhe-gola.webp", alt: "Detalhe da gola e do peito da camisa de treino, imagem gerada por inteligência artificial." },
-      { src: "genesis-assets/camisa-treino-detalhe-manga.webp", alt: "Detalhe da manga da camisa de treino, imagem gerada por inteligência artificial." }
+      { src: "genesis-assets/camisa-treino-frente.png", alt: "Camisa de treino Gênesis Racing vista de frente, imagem gerada por inteligência artificial." },
+      { src: "genesis-assets/camisa-treino-costas.png", alt: "Camisa de treino Gênesis Racing vista de costas, imagem gerada por inteligência artificial." },
+      { src: "genesis-assets/camisa-treino-detalhe-gola.png", alt: "Detalhe da gola e do peito da camisa de treino, imagem gerada por inteligência artificial." },
+      { src: "genesis-assets/camisa-treino-detalhe-manga.png", alt: "Detalhe da manga da camisa de treino, imagem gerada por inteligência artificial." }
     ],
     imageAlt: "Camisa de treino Gênesis Racing vista de frente, imagem gerada por inteligência artificial.",
     optionLabel: "Tamanho",
